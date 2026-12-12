@@ -1,7 +1,7 @@
 # brain.md — Shinchan: The Great Indian Rescue
 
 > **Project brain / persistent engineering context**  
-> Version: 0.5 | Status: Kolkata environment preview integrated; character art pipeline accepts staged JSON imports; production art blocked | Platform: Windows first
+> Version: 0.6 | Status: production planning baseline documented; Kolkata preview only; character production blocked | Platform: Windows first
 > This file is the canonical starting brief for every coding agent working on this project. Keep it current as implementation progresses. It is not evidence that any feature has been implemented.
 
 ## 0. Read this first — instructions for the coding agent
@@ -442,6 +442,8 @@ Severity: P0 = crash/data loss/security/complete progression blocker; P1 = major
 
 ## 11. Development roadmap and phase gates
 
+The full planning hierarchy is in [ROADMAP.md](ROADMAP.md), with architecture and subsystem plans under `docs/`. `docs/TASK_REGISTRY.json` is the machine-readable task authority and `docs/NEXT_TASK.md` names the next task after planning review. The phase structure expands the existing 10 gates below; this table remains the compact project-brain overview. Third-party dependencies are candidates only, not installed or approved until a version/license/export test passes.
+
 | Phase | Deliverable | Gate to advance |
 |---|---|---|
 | 01 — Design baseline | This file, owner references, story/visual decisions, prioritized backlog | Owner-approved direction; outstanding decisions recorded |
@@ -534,5 +536,7 @@ These are not blockers for initial project setup. Record decisions in `docs/deci
 **v0.4 — 2026-12-12:** Preserved all original 75 engine assertions and added four reference/background assertions (79 total), plus two Python inventory tests. Final fresh import, headless run, negative harness probe and rendered Kolkata preview at 1280×720/1920×1080 pass. Corrected viewport scaling and render harness cleanup. Background remains one unapproved concept plate; no character assets are approved or complete. No Indian map was used. Phase 02 remains blocked and Phase 04 remains a preview only.
 
 **v0.5 — 2026-12-12:** Corrected `docs/asset_requirements.md`: atlas pages are deterministically multi-page or individual RGBA PNG frames, with no resize/trim; pixel-to-world sizing now follows visible source pixel height × `world_scale`; character ratios stay provisional until lineup review; acceptance is staged from model sheet through special actions; preview drafts do not imply production approval. Added `scripts/actors/character_manifest_importer.gd`, CLI wrapper, and nine importer checks for standalone frames, atlas regions, ordering/timing, draft gating and malformed ordinals. Importer is technical pipeline only. No artwork generated; no visual gate passed. Existing 79 engine checks and two reference tests remain retained; combined verification recorded in progress/testing docs.
+
+**v0.6 — 2026-12-12:** Added the planning-only production document set required by the owner: roadmap (19 phases), technical architecture, dependency registry/JSON, physics, combat, AI, animation pipeline, world, campaign, audio, performance, QA, quality scorecard, task registry, next task and risk register. Existing verified implementation and open gates are restated without claiming new gameplay. GitHub candidates are labeled with evidence status, version/license limits and fallback; no addons installed. The task registry makes P00-AUDIT-001 the next coding task after planning approval. This planning pass did not modify gameplay systems or art.
 
 **End of initial project brain.** Maintain this as the persistent source of design context; use linked project docs for detailed evolving implementation evidence.

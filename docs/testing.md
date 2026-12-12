@@ -51,6 +51,8 @@ Verified baseline 2026-12-12 on Godot 4.6.3.stable.official.7d41c59c4:
 | Combined wrapper | Exit 0, CHECKS PASSED |
 | Manifest importer suite | 9 checks, 0 failures: standalone PNG, atlas region, deterministic order, timing/count, draft/production gating, repeated import, invalid index rejection |
 | Combined current check | `tools/check.ps1 -ProbeFailure`: 79 regular engine checks, 9 importer checks, 2 Python reference tests, editor import/headless launch and expected negative probe all pass |
+| Planning baseline rerun, 2026-12-12 | Same wrapper result: 79/79, 9/9, 2/2, fresh import/headless pass; expected negative probe accepted. No rendered/manual run repeated. |
+| P00-AUDIT-001 revision match | Evidence logs timestamped 2026-12-12 23:27–23:28. Current code/test tree is unchanged from those runs; remote/main and HEAD are `a199f57b443f2af21b5fd721d667ca40cf480c98`, whose only committed changes over tested source were README visuals/text. Reused without rerunning identical tests. |
 | Rendered movement/pause/capture | Exit 0; Kolkata background, player movement and pause rendered and captured at 1280×720 and 1920×1080; captures inspected |
 | Desktop pause/resume/exit | Escape toggle and Return resume observed; Alt+F4 exit 0 |
 | Sustained manual movement / jitter / feel | NOT VERIFIED; desktop tool taps do not provide sustained held-key traversal |
