@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 76" width="100%" role="img" aria-label="Shinchan, Shiro, Action Kamen, and Kolkata tea stall motifs">
+  <rect x="4" y="6" width="1112" height="64" rx="14" fill="#FFF8E7" stroke="#18181B" stroke-width="3"/>
+
+  <!-- Item 1: Shinchan -->
+  <g transform="translate(28, 20)">
+    <rect x="0" y="2" width="32" height="32" rx="8" fill="#E63946" stroke="#18181B" stroke-width="2.5"/>
+    <rect x="0" y="22" width="32" height="12" rx="4" fill="#FFD166" stroke="#18181B" stroke-width="2.5"/>
+    <text x="44" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#18181B">Shinchan</text>
+    <text x="44" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">Slapstick &amp; gadgets</text>
+  </g>
+
+  <line x1="270" y1="16" x2="270" y2="60" stroke="#18181B" stroke-opacity="0.2" stroke-width="2"/>
+
+  <!-- Item 2: Shiro -->
+  <g transform="translate(296, 20)">
+    <circle cx="16" cy="18" r="16" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+    <ellipse cx="16" cy="22" rx="6" ry="5" fill="#2563EB"/>
+    <circle cx="10" cy="13" r="2.2" fill="#2563EB"/>
+    <circle cx="16" cy="10" r="2.2" fill="#2563EB"/>
+    <circle cx="22" cy="13" r="2.2" fill="#2563EB"/>
+    <text x="44" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#18181B">Shiro</text>
+    <text x="44" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">Scent tracking &amp; dig</text>
+  </g>
+
+  <line x1="540" y1="16" x2="540" y2="60" stroke="#18181B" stroke-opacity="0.2" stroke-width="2"/>
+
+  <!-- Item 3: Action Kamen -->
+  <g transform="translate(566, 20)">
+    <rect x="0" y="2" width="32" height="32" rx="8" fill="#2563EB" stroke="#18181B" stroke-width="2.5"/>
+    <polygon points="18,6 10,19 16,19 13,30 23,16 17,16" fill="#FFD166" stroke="#18181B" stroke-width="1.5"/>
+    <text x="44" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#18181B">Action Kamen</text>
+    <text x="44" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">Card assists &amp; beam</text>
+  </g>
+
+  <line x1="825" y1="16" x2="825" y2="60" stroke="#18181B" stroke-opacity="0.2" stroke-width="2"/>
+
+  <!-- Item 4: Kolkata Slice -->
+  <g transform="translate(850, 20)">
+    <rect x="0" y="2" width="32" height="32" rx="8" fill="#2EC4B6" stroke="#18181B" stroke-width="2.5"/>
+    <path d="M8,26 L8,15 Q16,8 24,15 L24,26 Z" fill="#F4A261" stroke="#18181B" stroke-width="2"/>
+    <text x="44" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#18181B">Kolkata Slice</text>
+    <text x="44" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">Ch.1 target (Masao)</text>
+  </g>
+</svg>
