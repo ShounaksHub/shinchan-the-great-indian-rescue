@@ -1,6 +1,6 @@
 # QA master plan
 
-Current baseline evidence is listed in `docs/testing.md`; latest recorded result is 79 engine + 9 importer + 2 Python inventory checks. This planning assignment does not rerun them and makes no new test claim.
+Initial planning baseline evidence is listed in `docs/testing.md`; at that point it recorded 79 engine + 9 importer + 2 Python inventory checks. The later controlled implementation run is recorded below the baseline table in `docs/testing.md`: 86 engine + 24 importer + 2 reference tests, with rendered synthetic keyboard/gamepad smoke. Neither result claims production art review, physical-controller QA or chapter acceptance.
 
 ## Test layers
 

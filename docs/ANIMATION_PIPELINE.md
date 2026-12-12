@@ -1,6 +1,6 @@
 # Character animation and asset production plan
 
-`docs/asset_requirements.md` is the detailed file/manifest specification. Preserve its corrected exact-size frames, explicit regions, unlimited numbered atlas pages, scale math and separate draft/production approval. Existing importer is an initial technical importer; review hardening needs are listed in the task registry. No artwork approved.
+`docs/asset_requirements.md` is the detailed file/manifest specification. Preserve its corrected exact-size frames, explicit regions, unlimited numbered atlas pages, scale math and separate draft/production approval. P01-PIPE-002 hardening is verified; action-specific timing validation and all human art gates remain open. No artwork approved.
 
 ## External creation workflow
 
@@ -22,4 +22,4 @@ Godot native AnimatedSprite2D/SpriteFrames is current runtime path; AnimationPla
 
 ## Automated and human gates
 
-Automation: image decode/format, dimensions, alpha-channel presence, region bounds/nonoverlap, deterministic page ordering, contiguous indexes, required clip matrix, timing/loop metadata, file hash, safe paths, resource generation parity and approval gating. Current importer does not yet validate every listed invariant; see P01 tasks. Human review: likeness, contour/edge, foot contact, perspective, character personality, no scale drift, loop closure and actual gameplay readability. Store reviewer/date/revision/pass-or-revise per gate.
+Automation: current importer validates PNG decode/RGBA8, exact standalone frame and atlas-cell dimensions, atlas bounds/nonoverlap, contiguous one-based indexes, positive timing, looping locomotion metadata, approved locomotion clip matrix, safe paths, supplied/required SHA-256, deterministic resource/report generation, staged output collision handling and approval gating. It does not judge animation quality, validate the planned action-specific frame/FPS tables, or replace owner gate review. Human review: likeness, contour/edge, foot contact, perspective, character personality, no scale drift, loop closure and actual gameplay readability. Store reviewer/date/revision/pass-or-revise per gate.

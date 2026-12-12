@@ -35,6 +35,12 @@ func run() -> void:
 	Bindings.install()
 	for action: StringName in Bindings.DEFAULTS:
 		check(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "InputMap " + action)
+	var left_has_dpad := false
+	var left_has_stick := false
+	for event: InputEvent in InputMap.action_get_events(&"move_left"):
+		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_LEFT: left_has_dpad = true
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_X and event.axis_value < 0: left_has_stick = true
+	check(left_has_dpad and left_has_stick, "movement action includes D-pad and analog stick defaults")
 	var count := InputMap.action_get_events(&"move_left").size()
 	Bindings.install()
 	check(InputMap.action_get_events(&"move_left").size() == count, "bindings install is idempotent")
@@ -48,6 +54,52 @@ func run() -> void:
 	await frames(3)
 	var player: CharacterBody2D = lab.player
 	check(player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "top-down floating motion")
+	var pad_axis := InputEventJoypadMotion.new()
+	pad_axis.device = 0
+	pad_axis.axis = JOY_AXIS_LEFT_X
+	pad_axis.axis_value = 1.0
+	Input.parse_input_event(pad_axis)
+	await frames(8)
+	check(player.velocity.x > 0 and player.animation_state == &"walk", "synthetic gamepad stick drives player movement")
+	pad_axis.axis_value = 0.0
+	Input.parse_input_event(pad_axis)
+	var pad_dpad := InputEventJoypadButton.new()
+	pad_dpad.device = 0
+	pad_dpad.button_index = JOY_BUTTON_DPAD_UP
+	pad_dpad.pressed = true
+	Input.parse_input_event(pad_dpad)
+	await frames(6)
+	check(player.velocity.y < 0 and player.facing == &"n", "synthetic gamepad D-pad drives directional movement")
+	pad_dpad.pressed = false
+	Input.parse_input_event(pad_dpad)
+	var pad_button := InputEventJoypadButton.new()
+	pad_button.device = 0
+	pad_button.button_index = JOY_BUTTON_X
+	pad_button.pressed = true
+	Input.parse_input_event(pad_button)
+	await process_frame
+	check(Input.is_action_pressed(&"attack"), "gamepad face button drives named attack action")
+	pad_button.pressed = false
+	Input.parse_input_event(pad_button)
+	await process_frame
+	check(not Input.is_action_pressed(&"attack"), "gamepad button release clears named action")
+	Bindings.release_gameplay()
+	var pad_pause := InputEventJoypadButton.new()
+	pad_pause.device = 0
+	pad_pause.button_index = JOY_BUTTON_START
+	pad_pause.pressed = true
+	Input.parse_input_event(pad_pause)
+	await frames(2)
+	check(paused, "gamepad Start opens pause menu")
+	pad_pause.pressed = false
+	Input.parse_input_event(pad_pause)
+	await frames(2)
+	pad_pause.pressed = true
+	Input.parse_input_event(pad_pause)
+	await frames(2)
+	check(not paused, "gamepad Start resumes and restores gameplay")
+	pad_pause.pressed = false
+	Input.parse_input_event(pad_pause)
 	# Reproduce Windows injected input: correct logical key, unrelated scan code.
 	var raw_key := InputEventKey.new()
 	raw_key.keycode = KEY_D

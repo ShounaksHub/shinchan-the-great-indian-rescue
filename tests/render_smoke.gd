@@ -38,6 +38,20 @@ func run() -> void:
 		printerr("FAIL: rendered input did not move player (check window focus)")
 		quit(1)
 		return
+	var pad_axis := InputEventJoypadMotion.new()
+	pad_axis.device = 0
+	pad_axis.axis = JOY_AXIS_LEFT_X
+	pad_axis.axis_value = 1.0
+	var pad_start: Vector2 = player.position
+	Input.parse_input_event(pad_axis)
+	await create_timer(0.4).timeout
+	pad_axis.axis_value = 0.0
+	Input.parse_input_event(pad_axis)
+	await create_timer(0.15).timeout
+	if player.position.x <= pad_start.x + 50:
+		printerr("FAIL: rendered synthetic gamepad input did not move player")
+		quit(1)
+		return
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute("res://evidence")
 	var error := root.get_texture().get_image().save_png("res://evidence/lab-render.png")
@@ -67,14 +81,8 @@ func run() -> void:
 	if error != OK:
 		quit(1)
 		return
-	print("RENDER SMOKE: Kolkata background, input-driven movement, pause, 720p/1080p; renderer=", RenderingServer.get_video_adapter_name())
+	print("RENDER SMOKE: Kolkata background, keyboard and synthetic gamepad movement, pause, 720p/1080p; renderer=", RenderingServer.get_video_adapter_name())
 	paused = false
 	lab.queue_free()
-	await process_frame
-	collider.free()
-	shape.free()
-	camera.free()
-	player.free()
-	lab.free()
 	await process_frame
 	quit(0)

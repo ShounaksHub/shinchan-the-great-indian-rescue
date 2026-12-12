@@ -1,23 +1,17 @@
-# Next task after planning approval
+# Next task after verified implementation
 
-**Task:** P01-PIPE-002 — harden deterministic character manifest validation and atomic resource generation.
+**Critical-path task:** P01-ART-001 — external character model sheets and owner-reviewed scale lineup.
 
-**Status:** In progress. This is the next unblocked task after the baseline audit. External character art remains blocked; pipeline hardening is independent.
+**Status:** Blocked pending external artwork delivery. No model sheets, cutouts, animation frames or placeholder assets may be created in this phase. The nine references remain references only; import pipeline and review gates are ready.
 
-**Prerequisites:** P00-AUDIT-001 verified at source revision `a199f57b443f2af21b5fd721d667ca40cf480c98`; Godot 4.6.3 available. Preserve current passing suite.
+**Technical design:** `docs/asset_requirements.md`, `docs/ANIMATION_PIPELINE.md`, and `docs/INPUT_DESIGN.md` for the independently implemented controls prototype.
 
-**Technical design:** `docs/ANIMATION_PIPELINE.md` and `docs/asset_requirements.md`; task definition `P01-PIPE-002` in `docs/TASK_REGISTRY.json`.
+**Prerequisites:** P00-AUDIT-001 tested; P01-PIPE-002 tested (24 importer checks); P02-INPUT-002 implemented with automated/synthetic input checks. P01-ART-001 still requires external sources and owner review before idle integration. Character scale ratios remain provisional.
 
-**Repository/dependency:** None; project-owned JSON pipeline. Do not install an addon.
+**Repository/dependency:** No runtime dependency for art delivery. G.U.I.D.E v0.14.0 (commit `14498eeb947b38a5f8e6cbd58d42b649a36e9346`) was inspected, recorded and not integrated; native InputMap remains in use.
 
-**Scope:** validate PNG-only inputs, RGBA format, optional/required SHA-256 rules, path safety, exact frame/cell dimensions, atlas bounds and non-overlap, manifest shape and locomotion requirements. Save both generated resources through temp files with rollback so validation/save failure cannot replace last good outputs. Emit a deterministic import report. Add negative and repeatability tests.
+**Next integration once assets arrive:** verify source hashes/provenance and manifest; import reviewed draft into preview only; conduct the model-sheet gate first. Promote production status only after owner approval. Then proceed to idle, walk, run, combat and special-action gates in order.
 
-**Integration procedure:** inspect importer/validator/tests; implement validation before resource creation; write temporary outputs; promote with backup/rollback; wire tests into `tools/check.ps1`.
+**Open verification:** manual sustained keyboard feel and physical controller/deadzone/reconnect QA; production character fidelity/alpha/scale and animation; connected walkable Kolkata route; combat, companion, quest, save; performance/export and rights review.
 
-**Tests:** preserve 79 engine + 9 importer + 2 reference tests; add cases for SHA mismatch, atlas overlap, unsafe paths, non-RGBA PNG, missing approved locomotion and prior output preservation. Reimport same manifest and compare ordered resource structure/report.
-
-**Acceptance/evidence:** all suites pass; malformed inputs fail before output changes; successful report/resource generation is deterministic; exact logs under ignored `evidence/`; no placeholder artwork or visual approval implied.
-
-**Fallback/rollback:** retain prior importer/resources; if atomic promotion cannot be guaranteed by the available Godot APIs, fail closed and keep last known good resources. Revert only scoped importer/tests changes.
-
-After this task, next critical-path task is P01-ART-001 external artist model-sheet/scale-lineup commission and owner review. It is blocked on artwork delivery; work independent of art may audit importer requirements but must not fabricate imagery or claim a visual gate.
+**Evidence:** latest code results are recorded in `docs/testing.md` and `docs/progress.md`; no visual approval is claimed.

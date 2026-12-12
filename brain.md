@@ -1,7 +1,7 @@
 # brain.md — Shinchan: The Great Indian Rescue
 
 > **Project brain / persistent engineering context**  
-> Version: 0.6 | Status: production planning baseline documented; Kolkata preview only; character production blocked | Platform: Windows first
+> Version: 0.7 | Status: importer hardening verified; synthetic gamepad support implemented; Kolkata preview only; character production blocked | Platform: Windows first
 > This file is the canonical starting brief for every coding agent working on this project. Keep it current as implementation progresses. It is not evidence that any feature has been implemented.
 
 ## 0. Read this first — instructions for the coding agent
@@ -538,5 +538,7 @@ These are not blockers for initial project setup. Record decisions in `docs/deci
 **v0.5 — 2026-12-12:** Corrected `docs/asset_requirements.md`: atlas pages are deterministically multi-page or individual RGBA PNG frames, with no resize/trim; pixel-to-world sizing now follows visible source pixel height × `world_scale`; character ratios stay provisional until lineup review; acceptance is staged from model sheet through special actions; preview drafts do not imply production approval. Added `scripts/actors/character_manifest_importer.gd`, CLI wrapper, and nine importer checks for standalone frames, atlas regions, ordering/timing, draft gating and malformed ordinals. Importer is technical pipeline only. No artwork generated; no visual gate passed. Existing 79 engine checks and two reference tests remain retained; combined verification recorded in progress/testing docs.
 
 **v0.6 — 2026-12-12:** Added the planning-only production document set required by the owner: roadmap (19 phases), technical architecture, dependency registry/JSON, physics, combat, AI, animation pipeline, world, campaign, audio, performance, QA, quality scorecard, task registry, next task and risk register. Existing verified implementation and open gates are restated without claiming new gameplay. GitHub candidates are labeled with evidence status, version/license limits and fallback; no addons installed. The task registry makes P00-AUDIT-001 the next coding task after planning approval. This planning pass did not modify gameplay systems or art.
+
+**v0.7 — 2026-12-12:** Completed P00-AUDIT-001 and tracked the previously missing `docs/TASK_REGISTRY.json` in local commit `621403e`. P01-PIPE-002 hardens JSON manifest import, deterministic resources/reports, RGBA/hash/path/atlas checks and output collision handling; 24 importer checks pass, including portable byte-identical reports across output directories. P02-INPUT-002 adds native D-pad, left-stick and joypad button defaults without changing action names; full suite now passes 86 engine checks, 24 importer checks and two reference tests. Rendered keyboard/synthetic-gamepad movement and preview capture pass. Audited G.U.I.D.E v0.14.0 at full SHA, but did not integrate it because clean Godot 4.6.3 editor compatibility is unverified. Physical gamepad/manual movement remain open. No artwork, owner approval, visual gate, playable chapter or campaign work is claimed. P01-ART-001 external artwork delivery is now the critical-path blocker.
 
 **End of initial project brain.** Maintain this as the persistent source of design context; use linked project docs for detailed evolving implementation evidence.

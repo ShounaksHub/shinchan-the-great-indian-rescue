@@ -20,7 +20,7 @@ Godot_v4.6.3-stable_win64_console.exe --headless --path <project> --script res:/
 
 Last command must exit 1; others must exit 0 without logged engine/assertion errors. Wrapper enforces 60 seconds per process; integration harness has a 40-second watchdog. Engine version mismatches are errors. Logs are retained in ignored evidence/. The deliberate failure is not a gameplay defect.
 
-Coverage: default InputMap installation/idempotence; eight facing sectors and idle retention; normalized movement in all eight directions; sprint, release/rest; walls, diagonal slide, L-corner entry/escape, narrow corridor, world boundary; modal input suppression; pause/resume/focus-loss and keyboard focus; configured camera bounds/smoothing; comparable movement at 30/60/120 render caps; incomplete/unapproved art, frame dimensions, invalid anchors, zero FPS, missing loops/directions and visual hook playback. These are real Godot scene/physics checks. Synthetic art-contract texture is explicitly not artwork.
+Coverage: default keyboard/D-pad/left-stick/button InputMap installation and idempotence; synthetic gamepad analog/D-pad movement, action press/release and Start pause/resume; eight facing sectors and idle retention; normalized movement in all eight directions; sprint, release/rest; walls, diagonal slide, L-corner entry/escape, narrow corridor, world boundary; modal input suppression; pause/resume/focus-loss and keyboard focus; configured camera bounds/smoothing; comparable movement at 30/60/120 render caps; incomplete/unapproved art, frame dimensions, invalid anchors, zero FPS, missing loops/directions and visual hook playback. These are real Godot scene/physics checks. Synthetic art-contract texture is explicitly not artwork.
 
 ## Rendered capture
 
@@ -59,3 +59,17 @@ Verified baseline 2026-12-12 on Godot 4.6.3.stable.official.7d41c59c4:
 | Production art / chapter / performance / export | NOT IMPLEMENTED or NOT MEASURED; no pass claimed |
 
 Raw keyboard regressions reproduce a correct logical D or Escape with an unrelated physical scan code: movement/release and pause/resume pass. Earlier physical-only defaults failed desktop injection and were corrected. Test timing correction and camera initialization warning are documented in decisions.md. No failing assertion was removed. Final evidence logs: import.log, import.stderr.log, tests.log, tests.stderr.log, launch-headless.log, launch-headless.stderr.log, harness-negative-probe.log, harness-negative-probe.stderr.log, render-smoke.log, manual-smoke.log under ignored evidence/.
+
+## Controlled implementation verification — 2026-12-12
+
+`tools/check.ps1 -ProbeFailure` completed with exit code 0 after P01-PIPE-002 and the P02 native input prototype:
+
+- Engine suite: **86 checks / 0 failures**, preserving the earlier 79 (including the original 75).
+- Character manifest importer: **24 checks / 0 failures**, including deterministic report/resources across output directories, RGBA and SHA validation, safe paths, atlas bounds/non-overlap, required approved locomotion, invalid-input preservation, and directory-collision fail-closed behavior.
+- Reference inventory: **2 tests pass**. Fresh editor import/headless startup and expected negative exit-code probe pass.
+- Rendered smoke: exit 0 at `evidence/p02-render-smoke-final.log`; synthetic keyboard and left-stick movement both moved the player, pause/capture path ran, and 1280×720 / 1920×1080 preview captures were written. This is automated rendering, not manual gameplay or art review.
+- Physical gamepad, reconnect, hardware deadzone, sustained movement feel, production art, chapter gameplay, performance and export remain unverified.
+
+The P01 importer regression test first exposed a directory occupying the report output path: promotion replaced that path. The importer now rejects directory collisions before touching the bundle; the test confirms the collision remains and the previously generated frame resource is unchanged. The rendered smoke also returned exit 1 after reporting a successful capture because it manually freed children after freeing their owning scene; redundant frees were removed and the rerun exited 0.
+
+G.U.I.D.E was inspected at tag v0.14.0 / commit `14498eeb947b38a5f8e6cbd58d42b649a36e9346` and is listed MIT. The tagged demo metadata advertises Godot 4.2. Its isolated Godot 4.6.3 run emitted `user://C:` write errors and resource-leak messages; its bundled GdUnit4 editor plugin separately failed to parse. G.U.I.D.E was not integrated. The tested native `InputBindings` adapter adds standard D-pad, left-stick and joypad button events to existing named InputMap actions. Only synthetic controller events were tested; hardware testing remains open.

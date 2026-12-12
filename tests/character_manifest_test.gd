@@ -31,7 +31,6 @@ func run() -> void:
 	var blocked := Importer.import_manifest(manifest_path, root_path.path_join("blocked"), false)
 	check(not blocked.ok, "draft manifest is rejected for production import")
 	var first := Importer.import_manifest(manifest_path, root_path.path_join("preview"), true)
-	if not first.ok: print("Import diagnostics: ", first.errors)
 	check(first.ok, "draft manifest imports in preview mode")
 	if first.ok:
 		var generated: SpriteFrames = load(first.sprite_frames)
@@ -41,19 +40,90 @@ func run() -> void:
 		check(generated.get_frame_texture("walk_s", 0).get_image().get_data() == image.get_data(), "individual PNG pixels preserved")
 		var art: Resource = load(first.character_art)
 		check(art.approval_status == "draft_reviewed" and not art.validate(true).is_empty(), "preview resource remains unapproved for production")
+		check(art.frames != null and Array(art.frames.get_animation_names()) == ["idle_s", "walk_s"], "CharacterArt references the promoted SpriteFrames resource")
 	var second := Importer.import_manifest(manifest_path, root_path.path_join("preview"), true)
-	check(second.ok and first.animation_names == second.animation_names, "repeated import has deterministic manifest order")
+	check(second.ok and first.animation_names == second.animation_names, "repeated import has deterministic animation order")
+	if first.ok and second.ok:
+		var first_report := FileAccess.open(first.report, FileAccess.READ).get_as_text()
+		var second_report := FileAccess.open(second.report, FileAccess.READ).get_as_text()
+		check(first_report == second_report, "repeated import writes byte-identical report")
+		var relocated := Importer.import_manifest(manifest_path, root_path.path_join("preview_copy"), true)
+		check(relocated.ok and FileAccess.open(relocated.report, FileAccess.READ).get_as_text() == first_report, "report remains byte-identical across output directories")
+		var prior_resource_hash := _sha256(first.sprite_frames)
+		var invalid_before := _read_manifest(manifest_path)
+		invalid_before.animations[0].frames[0].index = 3
+		_write_data(manifest_path, invalid_before)
+		var rejected_overwrite := Importer.import_manifest(manifest_path, root_path.path_join("preview"), true)
+		check(not rejected_overwrite.ok and _sha256(first.sprite_frames) == prior_resource_hash, "invalid manifest leaves last good resource untouched")
+		_write_manifest(manifest_path)
+		var reordered := _read_manifest(manifest_path)
+		reordered.animations.reverse()
+		_write_data(manifest_path, reordered)
+		var reordered_import := Importer.import_manifest(manifest_path, root_path.path_join("preview"), true)
+		check(reordered_import.ok and FileAccess.get_file_as_string(reordered_import.report) == first_report, "JSON animation order does not change resource report")
 	var invalid_text := FileAccess.open(manifest_path, FileAccess.READ).get_as_text().replace("\"index\": 2", "\"index\": 3")
 	var bad_file := FileAccess.open(manifest_path, FileAccess.WRITE)
 	bad_file.store_string(invalid_text)
 	bad_file.close()
 	var bad := Importer.import_manifest(manifest_path, root_path.path_join("bad"), true)
 	check(not bad.ok, "non-contiguous indexes are rejected")
+	var overlap_data := _read_manifest(manifest_path)
+	overlap_data.animations[1].frames[0].region = [8, 0, 8, 8]
+	_write_data(manifest_path, overlap_data)
+	check(not Importer.import_manifest(manifest_path, root_path.path_join("overlap"), true).ok, "overlapping atlas cells are rejected")
+	var traversal_data := _read_manifest(manifest_path)
+	traversal_data.animations[0].frames[0].file = "../frame.png"
+	_write_data(manifest_path, traversal_data)
+	check(not Importer.import_manifest(manifest_path, root_path.path_join("traversal"), true).ok, "parent traversal asset paths are rejected")
+	var hash_data := _read_manifest(manifest_path)
+	hash_data.sha256 = {"frame.png": "0".repeat(64)}
+	_write_data(manifest_path, hash_data)
+	check(not Importer.import_manifest(manifest_path, root_path.path_join("hash"), true).ok, "declared SHA-256 mismatches are rejected")
+	var approved_data := _read_manifest(manifest_path)
+	approved_data.approval_status = "approved"
+	approved_data.animations.clear()
+	for state: String in ["idle", "walk", "run"]:
+		for direction: String in Importer.DIRECTIONS:
+			approved_data.animations.append({"name": state + "_" + direction, "action": state, "direction": direction, "frame_count": 1, "fps": 8, "loop": true, "frames": [{"index": 1, "file": "frame.png"}]})
+	approved_data.sha256 = {"frame.png": _sha256(single_path)}
+	_write_data(manifest_path, approved_data)
+	var production := Importer.import_manifest(manifest_path, root_path.path_join("production"), false)
+	check(production.ok, "approved manifest with hashed locomotion imports for production")
+	if production.ok:
+		var production_art: Resource = load(production.character_art)
+		check(production_art.approval_status == "approved" and production_art.validate(true).is_empty(), "approved production resources pass production validator")
+		var missing_locomotion := _read_manifest(manifest_path)
+		missing_locomotion.animations.pop_back()
+		_write_data(manifest_path, missing_locomotion)
+		check(not Importer.import_manifest(manifest_path, root_path.path_join("missing_locomotion"), false).ok, "approved production manifest missing a locomotion direction is rejected")
+		_write_data(manifest_path, approved_data)
+		var rollback_dir := root_path.path_join("rollback_" + str(Time.get_ticks_usec()))
+		var rollback_first := Importer.import_manifest(manifest_path, rollback_dir, false)
+		check(rollback_first.ok, "rollback fixture imports its initial known-good bundle")
+		if rollback_first.ok:
+			var known_good_hash := _sha256(rollback_first.sprite_frames)
+			var report_path: String = rollback_dir.path_join("shinchan/shinchan_import_report.json")
+			DirAccess.remove_absolute(report_path)
+			DirAccess.make_dir_recursive_absolute(report_path)
+			var promotion_failure := Importer.import_manifest(manifest_path, rollback_dir, false)
+			check(not promotion_failure.ok and _sha256(rollback_first.sprite_frames) == known_good_hash and DirAccess.dir_exists_absolute(report_path), "output path collision fails closed and preserves prior resources")
+	var rgb_image := Image.create(8, 8, false, Image.FORMAT_RGB8)
+	rgb_image.fill(Color(0.3, 0.2, 0.1))
+	rgb_image.save_png(root_path.path_join("input/rgb.png"))
+	var rgb_data := _read_manifest(manifest_path)
+	rgb_data.approval_status = "draft_reviewed"
+	rgb_data.animations[0].frames[0].file = "rgb.png"
+	_write_data(manifest_path, rgb_data)
+	check(not Importer.import_manifest(manifest_path, root_path.path_join("rgb"), true).ok, "RGB PNG without alpha is rejected")
+	var bad_json := FileAccess.open(manifest_path, FileAccess.WRITE)
+	bad_json.store_string("{not json")
+	bad_json.close()
+	check(not Importer.import_manifest(manifest_path, root_path.path_join("syntax"), true).ok, "malformed JSON is rejected cleanly")
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
 func _write_manifest(path: String) -> void:
-	var data := {
+	_write_data(path, {
 		"schema": "shinchan-character-art/v1", "character_id": "shinchan", "revision": "test",
 		"approval_status": "draft_reviewed", "provenance": {"artist": "Synthetic test fixture", "source_license": "test only"},
 		"canvas": {"frame_width": 8, "frame_height": 8, "channels": "RGBA8 straight alpha"},
@@ -65,7 +135,20 @@ func _write_manifest(path: String) -> void:
 			{"name": "idle_s", "action": "idle", "direction": "s", "frame_count": 1, "fps": 6, "loop": true,
 				"frames": [{"index": 1, "atlas": "page.png", "region": [0, 0, 8, 8]}]}
 		]
-	}
+	})
+
+func _read_manifest(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	return JSON.parse_string(file.get_as_text())
+
+func _write_data(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, "  "))
 	file.close()
+
+func _sha256(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(file.get_buffer(file.get_length()))
+	return hashing.finish().hex_encode()
