@@ -1,0 +1,96 @@
+{
+  "archive": "shinchan_character_references.zip",
+  "verified_count": 9,
+  "files": [
+    {
+      "file": "image(10).webp",
+      "dimensions": [
+        500,
+        926
+      ],
+      "mode": "RGB",
+      "bytes": 38378,
+      "sha256": "bc468830c2cbb5dd7a3eb4228abdbfd6f71214839dc2773a18cf7c4a5d588f64"
+    },
+    {
+      "file": "image(2).webp",
+      "dimensions": [
+        850,
+        1510
+      ],
+      "mode": "RGB",
+      "bytes": 26820,
+      "sha256": "8195515a0e7a813851306eed4782e4449c103491c6acb91ba4c4cf28fa23961a"
+    },
+    {
+      "file": "image(20261212-120341).webp",
+      "dimensions": [
+        860,
+        645
+      ],
+      "mode": "RGB",
+      "bytes": 37340,
+      "sha256": "88913af67f136bc24ea4aaca16dd6777a69eaca21fc5f1d51fbfb88ab6a2cc3e"
+    },
+    {
+      "file": "image(3).webp",
+      "dimensions": [
+        720,
+        1339
+      ],
+      "mode": "RGB",
+      "bytes": 23036,
+      "sha256": "21baf8801da7afb270755ed65baa43ada72724934e1c6ade7da85f3e1e68f517"
+    },
+    {
+      "file": "image(5).webp",
+      "dimensions": [
+        368,
+        414
+      ],
+      "mode": "RGB",
+      "bytes": 10828,
+      "sha256": "2d41eb25482df3a435ec22dd182c35f2c82b0efe0b10d1091551974cc24f2fde"
+    },
+    {
+      "file": "image(6).webp",
+      "dimensions": [
+        736,
+        679
+      ],
+      "mode": "RGB",
+      "bytes": 20108,
+      "sha256": "8c23b8ec1ef70a022f57c6b6f396d83574404348e6cca29d2a704dc7f032d86a"
+    },
+    {
+      "file": "image(7).webp",
+      "dimensions": [
+        590,
+        688
+      ],
+      "mode": "RGB",
+      "bytes": 26320,
+      "sha256": "5593c8032517e755c5d482a30119b77c50772000ef276ded2efb515fe8ec7181"
+    },
+    {
+      "file": "image(8).webp",
+      "dimensions": [
+        860,
+        836
+      ],
+      "mode": "RGB",
+      "bytes": 33106,
+      "sha256": "ce901421f34e08a2ad1c610b95be042a5e2c49d1c66e1356acb0297071883b4b"
+    },
+    {
+      "file": "image(9).webp",
+      "dimensions": [
+        860,
+        1529
+      ],
+      "mode": "RGB",
+      "bytes": 113552,
+      "sha256": "d8cc1e2579833158c5c1d22795ec1e2a366c11351e7da4512cfd4dd241f6f669"
+    }
+  ]
+}

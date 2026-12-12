@@ -1,0 +1,35 @@
+; Engineering sandbox only. No production art or playable chapter yet.
+config_version=5
+
+[application]
+config/name="Shinchan — Character & Movement Lab"
+run/main_scene="res://scenes/tests/movement_lab.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.045, 0.06, 0.08, 1)
+
+[physics]
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[layer_names]
+2d_physics/layer_1="World"
+2d_physics/layer_2="Player"
+2d_physics/layer_3="Companions"
+2d_physics/layer_4="Enemies"
+2d_physics/layer_5="Player attack"
+2d_physics/layer_6="Enemy attack"
+2d_physics/layer_7="Interactable"
+2d_physics/layer_8="Trigger"
+2d_physics/layer_9="Props"

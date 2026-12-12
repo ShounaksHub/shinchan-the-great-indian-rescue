@@ -1,0 +1,9 @@
+.godot/
+.tools/
+builds/
+evidence/
+__pycache__/
+reference/characters/*
+!reference/characters/README.md
+assets/characters/source_crops/
+*.tmp

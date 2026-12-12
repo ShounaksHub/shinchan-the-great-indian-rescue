@@ -1,0 +1,3 @@
+# Environment art
+
+`kolkata_lane_bg.png` is an original generated background plate (1920×1080) for the movement/art preview prototype, generated 2026-12-12 and reviewed by the coding agent. It depicts a fictional North Kolkata lane with aged ochre/mint buildings, veranda tea stall, brass kettle, clay cups, cycle rickshaw, banyan canopy, overhead wires, potted plants and wet uneven roadway. No signs are legible; it makes no exact-street claim. It is a static background, with no game-depth layers, collisions or authored interaction props. Local asset rights/provenance do not establish a release license. Environment remains an unapproved work in progress.
