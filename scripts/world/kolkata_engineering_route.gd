@@ -5,6 +5,8 @@ const Bindings := preload("res://scripts/core/input_bindings.gd")
 const PhysicsProp := preload("res://scripts/interaction/physics_prop.gd")
 const Rules := preload("res://scripts/interaction/interaction_rules.gd")
 const Companion := preload("res://scripts/companion/companion_controller.gd")
+const Combat := preload("res://scripts/combat/combat_controller.gd")
+const Opponent := preload("res://scripts/combat/engineering_opponent.gd")
 
 const MAP_SIZE := Vector2(2600.0, 1700.0)
 const STREET := Rect2(100.0, 420.0, 2350.0, 390.0)
@@ -23,6 +25,7 @@ var held_item := false
 var active_interaction := ""
 var nav_region: NavigationRegion2D
 var companion: CharacterBody2D
+var opponent: CharacterBody2D
 
 func _ready() -> void:
 	name = "North Kolkata Route — ENGINEERING TEST SCENE"
@@ -52,6 +55,13 @@ func _ready() -> void:
 	clue.set_meta("clue_id", &"courtyard_scent")
 	add_child(clue)
 	companion.clues.append(clue)
+	player.combat = Combat.new()
+	player.combat.definition = preload("res://resources/attacks/slapstick_push.tres")
+	player.add_child(player.combat)
+	opponent = Opponent.new()
+	opponent.position = Vector2(2140, 1310)
+	opponent.target = player
+	add_child(opponent)
 	build_hud()
 	queue_redraw()
 
@@ -180,8 +190,8 @@ func build_hud() -> void:
 	panel.add_child(rows)
 	for line: String in ["NORTH KOLKATA ROUTE  /  ENGINEERING TEST SCENE",
 		"All drawn buildings and props are development geometry, NOT production art.",
-		"WASD / arrows move · E interact · Q wait/return · Shift run · Esc pause",
-		"Street → courtyard → shop interior. Toggle the side gate with the switch."]:
+		"WASD move · E interact · Q companion · J attack · L dodge · K bark assist · Esc pause",
+		"Street → courtyard → shop interior. J activates opponent; E resets after defeat."]:
 		var label := Label.new()
 		label.text = line
 		label.add_theme_font_size_override("font_size", 18)
@@ -199,6 +209,15 @@ func _process(_delta: float) -> void:
 		status_label.text += "   Companion %s   Scents %d" % [companion.mode, companion.discovered.size()]
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not get_tree().paused and not event.is_echo():
+		var direction := Vector2.DOWN.rotated(-float(["s", "se", "e", "ne", "n", "nw", "w", "sw"].find(String(player.facing))) * PI / 4)
+		if event.is_action_pressed(&"attack"):
+			player.combat.request_attack(direction)
+			opponent.awake = true
+		elif event.is_action_pressed(&"dodge"):
+			player.combat.request_dodge(direction)
+		elif event.is_action_pressed(&"special"):
+			player.combat.companion_assist(companion)
 	if event.is_action_pressed(&"interact") and not event.is_echo():
 		interact()
 		get_viewport().set_input_as_handled()
@@ -215,6 +234,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func interact() -> void:
 	if get_tree().paused:
+		return
+	if player.combat.health <= 0 or opponent.combat.health <= 0:
+		player.combat.reset_combat()
+		opponent.combat.reset_combat()
+		opponent.awake = false
+		player.stop()
+		player.position = Vector2(2080, 1190)
+		opponent.position = Vector2(2140, 1310)
 		return
 	var pos := player.global_position
 	var choice := Rules.choose(pos, [

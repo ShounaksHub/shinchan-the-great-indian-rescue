@@ -33,6 +33,7 @@ Invoke-CheckedEngine @('--headless', '--path', ('"' + $projectRoot + '"'), '--sc
 Invoke-CheckedEngine @('--headless', '--path', ('"' + $projectRoot + '"'), '--script', 'res://tests/physics_props_test.gd') 'physics-props-tests'
 Invoke-CheckedEngine @('--headless', '--path', ('"' + $projectRoot + '"'), '--script', 'res://tests/physics_stress.gd') 'physics-stress-tests'
 Invoke-CheckedEngine @('--headless', '--fixed-fps', '60', '--path', ('"' + $projectRoot + '"'), '--script', 'res://tests/companion_test.gd') 'companion-tests'
+Invoke-CheckedEngine @('--headless', '--fixed-fps', '60', '--path', ('"' + $projectRoot + '"'), '--script', 'res://tests/combat_test.gd') 'combat-tests'
 Push-Location $projectRoot
 try {
     $python = Get-Command python -ErrorAction Stop

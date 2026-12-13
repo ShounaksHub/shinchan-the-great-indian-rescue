@@ -11,8 +11,13 @@ var facing: StringName = &"s"
 var animation_state: StringName = &"idle"
 var surface_speed_multiplier := 1.0
 var surface_acceleration_multiplier := 1.0
+var combat: Node
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(combat) and combat.owns_movement():
+		velocity = combat.movement_velocity()
+		move_and_slide()
+		return
 	var intent := Vector2.ZERO
 	if input_enabled:
 		intent = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")

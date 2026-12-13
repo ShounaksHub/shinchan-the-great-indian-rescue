@@ -33,3 +33,9 @@ Before installation, record exact tag and full commit SHA, inspect source/docs/e
 ## P04 source review â€” 2026-12-13
 
 Inspected LimboAI v1.6.0 at 91b22a187f7cd701e25eedd6dcff34179795e687 (MIT, hsm/limbo_hsm.h, Windows x86_64 extension manifest and installation guide). Godot 4.6 support is declared. Windows binary and export validation are pending, so the route uses the native state machine. Steering source 776964bfdbb57e58f468077b0dcf44f57c66cb32 (MIT, project targets 4.3) informed local seek, arrive, separation and avoidance. Reviewed pursuit and wander too. No upstream runtime code installed. Native implementation tested on 4.6.3.
+
+## P06 exact source review — 2026-12-13
+
+- Game Feel Lab: `d342bf9e51a9823154f7d95545e50aefa61a5fbf`, MIT. Inspected README, LICENSE, `scripts/game_feel.gd` hit-stop token/clock ownership and `scripts/enemy.gd` knockback decay. README requires 4.7+ (tested 4.7.2); incompatible as an imported project on pinned 4.6.3. Concept reference only.
+- Juicee: `b9a1c186e23bedf08c53d4721285d802642e56ba`, MIT. Inspected README, LICENSE and `addons/juicee/effects/hit_stop_effect.gd`, including overlapping freeze state ownership. README declares Godot 4.3+; plugin integration/export compatibility not tested. Concept reference only.
+- Neither addon nor upstream source was copied or installed. Local actor-owned tick counters avoid global time-scale restoration races and pass the project's 4.6.3 combat checks. Do not infer upstream plugin compatibility from local fallback tests.

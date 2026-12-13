@@ -1,6 +1,6 @@
 # Combat design plan
 
-Combat is readable, comic, non-graphic and age-appropriate. It is not implemented. Native nodes and project-owned gameplay rules remain authoritative; Game Feel Lab is a learning/reference project, not a dependency to import wholesale.
+Combat is readable, comic, non-graphic and age-appropriate. A native engineering encounter is implemented; production animation and human acceptance remain open. Native nodes and project-owned gameplay rules remain authoritative; Game Feel Lab is a learning/reference project, not a dependency to import wholesale.
 
 ## Runtime ownership
 
@@ -33,3 +33,9 @@ Enemy attacks telegraph shape, direction and timing. Dodge offers a short author
 ## Tests and acceptance
 
 Unit: phase clock, cooldown, cancel, hit-once, faction filter, invulnerability, knockback cap, pause. Integration: attack animation â†” active collision, wall-blocked knockback, Shiro/Action Kamen support, boss vulnerability, save/checkpoint reset. Manual: repeated attack/dodge at full and reduced effects, clear tells, visual clutter, low-frequency flashing, controller/keyboard, 60 FPS capture. Require recorded rendered encounter and defect retest. No current combat quality claim.
+
+## Engineering implementation — 2026-12-13
+
+`AttackDefinition` resources provide startup/active/recovery, cooldown, damage, hitstop/hitstun and bounded knockback. `CombatController` currently owns hurtbox metadata, shape queries, health and local feedback clocks together; signals isolate UI and future presentation. This small native adapter is the engineering implementation of the responsibilities above, not a wholesale upstream integration. Physics runs at the pinned 60 Hz; rendering frequency does not drive attack clocks. Hitstop pauses the two actors locally without changing Engine.time_scale. World geometry blocks attack rays and native CharacterBody2D resolves dodge/knockback collision. One hit per target per activation, faction filtering and invalid incoming attack rejection are tested.
+
+The shop test opponent has a 36-tick wind-up and remains dormant until J. J attacks, L dodges, K triggers Shiro's non-damaging nearby bark interruption, E resets defeated combatants. All actors/effects are explicitly engineering geometry. Camera trauma, impact art/audio, animation event mapping, Action Kamen assists, boss behavior, accessibility settings and production checkpoint integration remain future gated work. No production combat quality or human playtest approval is claimed.

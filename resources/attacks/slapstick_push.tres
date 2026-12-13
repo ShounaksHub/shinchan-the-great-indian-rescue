@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+attack_id = &"slapstick_push"
+startup_ticks = 12
+active_ticks = 5
+recovery_ticks = 18
+cooldown_ticks = 40
+damage = 1
+knockback = 240.0
+hitstun_ticks = 20
+hitstop_ticks = 4
+reach = 64.0
+radius = 32.0
