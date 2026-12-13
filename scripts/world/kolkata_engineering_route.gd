@@ -3,6 +3,7 @@ extends Node2D
 const PlayerScene := preload("res://scenes/actors/player.tscn")
 const Bindings := preload("res://scripts/core/input_bindings.gd")
 const PhysicsProp := preload("res://scripts/interaction/physics_prop.gd")
+const Rules := preload("res://scripts/interaction/interaction_rules.gd")
 
 const MAP_SIZE := Vector2(2600.0, 1700.0)
 const STREET := Rect2(100.0, 420.0, 2350.0, 390.0)
@@ -165,7 +166,6 @@ func build_hud() -> void:
 	rows.add_child(status_label)
 
 func _process(_delta: float) -> void:
-	queue_redraw()
 	if is_instance_valid(player):
 		status_label.text = "Area: %s   Foot anchor: (%d, %d)   Gate: %s" % [
 			"Shop interior" if in_room else "North lane / courtyard",
@@ -177,6 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"pause") and not event.is_echo():
+		player.stop()
 		get_tree().paused = not get_tree().paused
 		get_viewport().set_input_as_handled()
 
@@ -184,6 +185,12 @@ func interact() -> void:
 	if get_tree().paused:
 		return
 	var pos := player.global_position
+	var choice := Rules.choose(pos, [
+		{"id": "gate", "enabled": not in_room, "position": Vector2(790, 690), "radius": 84.0},
+		{"id": "push", "enabled": not in_room, "position": pushable.position, "radius": 100.0},
+		{"id": "enter", "enabled": not in_room, "position": Vector2(2180, 920), "radius": 95.0},
+		{"id": "exit", "enabled": in_room, "position": Vector2(2080, 1190), "radius": 110.0},
+		{"id": "pickup", "enabled": not in_room, "position": parcel.position, "radius": 90.0}])
 	if held_item:
 		var direction := Vector2.DOWN
 		match player.facing:
@@ -196,39 +203,37 @@ func interact() -> void:
 			&"sw": direction = Vector2(-1, 1).normalized()
 		held_item = not parcel.throw_from_carrier(direction)
 		active_interaction = "Threw test parcel"
-	elif not in_room and pos.distance_to(Vector2(790, 690)) < 84.0:
+	elif choice == "gate":
 		if gate_open:
-			var query := PhysicsShapeQueryParameters2D.new()
-			query.shape = gate_shape.shape
-			query.transform = gate_shape.global_transform
-			query.collision_mask = 2 | 4 | 8 | 256
-			var blockers := get_world_2d().direct_space_state.intersect_shape(query, 1)
-			if not blockers.is_empty():
+			if not Rules.can_close(gate_body, gate_shape):
 				active_interaction = "Gate blocked"
 				return
 		gate_open = not gate_open
 		gate_shape.disabled = gate_open
+		queue_redraw()
 		active_interaction = "Gate opened" if gate_open else "Gate closed"
-	elif not in_room and pos.distance_to(pushable.position) < 100.0:
+	elif choice == "push":
 		var direction := (pushable.position - pos).normalized()
 		pushable.push(direction)
 		active_interaction = "Pushable crate moved"
-	elif not in_room and pos.distance_to(Vector2(2180, 920)) < 95.0:
+	elif choice == "enter":
 		in_room = true
+		player.stop()
 		player.position = Vector2(2080, 1190)
 		player.reset_physics_interpolation()
 		active_interaction = "Entered courtyard shop"
-	elif in_room and pos.distance_to(Vector2(2080, 1190)) < 110.0:
+	elif choice == "exit":
 		in_room = false
+		player.stop()
 		player.position = Vector2(2180, 920)
 		player.reset_physics_interpolation()
 		active_interaction = "Returned to lane"
-	elif not in_room and pos.distance_to(parcel.position) < 90.0:
+	elif choice == "pickup":
 		held_item = parcel.pick_up(player)
 		if held_item:
 			active_interaction = "Picked up test parcel"
 		else:
-			active_interaction = "Threw test parcel"
+			active_interaction = "Parcel unavailable"
 	else:
 		active_interaction = "No nearby interaction"
 	status_label.text = active_interaction
@@ -236,10 +241,11 @@ func interact() -> void:
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused or not is_instance_valid(player):
 		return
-	var mud := Rect2(1450, 490, 180, 150).has_point(player.position)
-	var water := Rect2(1800, 490, 180, 150).has_point(player.position)
-	player.surface_speed_multiplier = 0.55 if mud else (0.7 if water else 1.0)
-	player.surface_acceleration_multiplier = 0.6 if mud or water else 1.0
+	var modifiers := Rules.surface_at(player.position, [
+		{"bounds": Rect2(1450, 490, 180, 150), "modifiers": [0.55, 0.6]},
+		{"bounds": Rect2(1800, 490, 180, 150), "modifiers": [0.7, 0.6]}])
+	player.surface_speed_multiplier = modifiers[0]
+	player.surface_acceleration_multiplier = modifiers[1]
 
 func _draw() -> void:
 	# Layered color fields and outlines are engineering layout cues, not authored art.
@@ -284,11 +290,6 @@ func _draw() -> void:
 		draw_line(Vector2(1360, 680), Vector2(1460, 680), Color("846347"), 9)
 	draw_circle(Vector2(790, 690), 20, Color("d8a844"))
 	draw_circle(Vector2(790, 690), 7, Color("503f32"))
-	var crate := Rect2(pushable.position - Vector2(32, 32), Vector2(64, 64)) if is_instance_valid(pushable) else Rect2()
-	draw_rect(crate, Color("9a6942"))
-	draw_rect(crate, Color("4e4035"), false, 3)
-	draw_line(crate.position, crate.end, Color("d0a878"), 3)
-	draw_line(Vector2(crate.end.x, crate.position.y), Vector2(crate.position.x, crate.end.y), Color("d0a878"), 3)
 	for point: Vector2 in [Vector2(320, 655), Vector2(1130, 620), Vector2(2180, 920), Vector2(2080, 1190)]:
 		draw_circle(point, 28, Color(0.95, 0.82, 0.5, 0.18))
 	# HUD identifies the geometry as engineering-only; this world has no character artwork.

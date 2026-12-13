@@ -1,8 +1,8 @@
 # Next task after verified implementation
 
-**Critical-path tasks (parallel tracks):** Track A P01-ART-001 — external character model sheets and owner-reviewed scale lineup; Track B P05-PHYS-ENG-001 — deepen native route interactions (pushable/throwable objects and surface movement) on the tested engineering route.
+**Critical-path tasks (parallel tracks):** Track A P01-ART-001 — external character model sheets and owner-reviewed scale lineup; Track B P04-SHIRO-ENG-001 — native companion intelligence after the tested P05 engineering gate.
 
-**P05 in progress (2026-12-13):** Native rigid props now implement mass, friction/damping, impulse push, carry/throw with separate visual height, shape CCD, impact/break events and sleeping. Route integrates these with pause protection, obstruction-safe gate closing and mud/water movement modifiers. Focused rendered suite passes 21 checks including four capture writes. Remaining acceptance: reusable door/surface/priority components, full collision matrix, repeated/simultaneous interaction stress, prop timing at multiple render rates, transition recovery, profiling and human gameplay review. Do not advance P05 to complete on the current subset.
+**P05 engineering gate tested (2026-12-13):** See docs/testing.md for 96 headless/98 rendered stress checks, preserved 21 focused rendered checks, bounded reload/memory stability, collision tests and 720p/1080p profile. Human gameplay feel, production art and final P05-PHYS-001 approval remain open.
 
 **Track A status:** Blocked pending external artwork delivery. No model sheets, cutouts, animation frames or placeholder assets may be created in this phase. The nine references remain references only; import pipeline and review gates are ready.
 
