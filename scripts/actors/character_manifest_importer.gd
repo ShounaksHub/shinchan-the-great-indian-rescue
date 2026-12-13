@@ -15,7 +15,8 @@ static func import_manifest(manifest_path: String, output_dir: String, allow_dra
 	var validation := _validate(manifest, manifest_path, allow_draft)
 	if not validation.errors.is_empty():
 		return {"ok": false, "errors": validation.errors}
-	var frames := _build_frames(manifest, validation.base)
+	var texture_dir := output_dir.path_join(String(manifest.character_id)).path_join("textures")
+	var frames := _build_frames(manifest, validation.base, texture_dir, validation.hashes)
 	if frames == null:
 		return _failure("A source image failed to load after validation")
 	var art = CharacterArt.new()
@@ -146,7 +147,12 @@ static func _validate(manifest: Dictionary, manifest_path: String, allow_draft: 
 		elif actual_hashes.has(rel) and actual_hashes[rel] != digest: errors.append("SHA-256 mismatch: " + rel)
 	return {"errors": errors, "base": base, "hashes": actual_hashes}
 
-static func _build_frames(manifest: Dictionary, base: String) -> SpriteFrames:
+static func _build_frames(manifest: Dictionary, base: String, texture_dir: String, hashes: Dictionary) -> SpriteFrames:
+	# Immutable external import products keep previous bundles valid when source PNGs change.
+	texture_dir = ProjectSettings.localize_path(ProjectSettings.globalize_path(texture_dir))
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(texture_dir)) != OK:
+		return null
+	var textures := {}
 	var result := SpriteFrames.new()
 	result.remove_animation("default")
 	var animations: Array = manifest.animations.duplicate(true)
@@ -160,9 +166,22 @@ static func _build_frames(manifest: Dictionary, base: String) -> SpriteFrames:
 		ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.index) < int(b.index))
 		for frame: Dictionary in ordered:
 			var rel := String(frame.get("file", frame.get("atlas", ""))).replace("\\", "/")
-			var image := Image.new()
-			if image.load(base.path_join(rel)) != OK: return null
-			var texture := ImageTexture.create_from_image(image)
+			var digest: String = hashes[rel]
+			if not textures.has(digest):
+				var path := texture_dir.path_join(digest + "_lossless_v1.res")
+				if not FileAccess.file_exists(path):
+					var image := Image.new()
+					if image.load(base.path_join(rel)) != OK: return null
+					var compressed := ImageTexture.create_from_image(image)
+					var staged := path + ".tmp.res"
+					if ResourceSaver.save(compressed, staged, ResourceSaver.FLAG_COMPRESS) != OK: return null
+					if DirAccess.rename_absolute(ProjectSettings.globalize_path(staged), ProjectSettings.globalize_path(path)) != OK:
+						_remove(staged)
+						return null
+				var external := ResourceLoader.load(path, "Texture2D", ResourceLoader.CACHE_MODE_REUSE)
+				if not external is Texture2D: return null
+				textures[digest] = external
+			var texture: Texture2D = textures[digest]
 			if frame.has("file"):
 				result.add_frame(name, texture)
 			else:
@@ -184,9 +203,11 @@ static func _save_bundle(art: Resource, frames: SpriteFrames, directory: String,
 		if DirAccess.dir_exists_absolute(path): return _failure("Output path is occupied by a directory: " + path)
 	for path: String in temps + backups: _remove(path)
 	var err := ResourceSaver.save(frames, temps[0])
+	if err == OK: err = _canonicalize_ids(temps[0])
 	if err != OK: return _failure("Could not stage SpriteFrames: " + error_string(err))
 	frames.resource_path = frame_path; art.frames = frames
 	err = ResourceSaver.save(art, temps[1])
+	if err == OK: err = _canonicalize_ids(temps[1])
 	if err != OK:
 		for path: String in temps: _remove(path)
 		return _failure("Could not stage CharacterArt: " + error_string(err))
@@ -219,6 +240,24 @@ static func _save_bundle(art: Resource, frames: SpriteFrames, directory: String,
 		return _failure("Output promotion failed; previous bundle restored")
 	for path: String in backups: _remove(path)
 	return {"ok": true, "directory": directory, "frames_path": frame_path, "art_path": art_path, "report_path": report_path}
+
+static func _canonicalize_ids(path: String) -> Error:
+	var contents := FileAccess.get_file_as_string(path)
+	var pattern := RegEx.new()
+	pattern.compile('[ \\t]id="([^"]+)"')
+	var number := 0
+	for found in pattern.search_all(contents):
+		number += 1
+		var old := found.get_string(1)
+		var stable := "resource_%04d" % number
+		contents = contents.replace('id="' + old + '"', 'id="' + stable + '"')
+		contents = contents.replace('ExtResource("' + old + '")', 'ExtResource("' + stable + '")')
+		contents = contents.replace('SubResource("' + old + '")', 'SubResource("' + stable + '")')
+	var output := FileAccess.open(path, FileAccess.WRITE)
+	if output == null: return FileAccess.get_open_error()
+	output.store_string(contents)
+	output.flush()
+	return output.get_error()
 
 static func _safe_png_path(path: String) -> bool:
 	if path.is_empty() or path.begins_with("/") or path.contains(":") or not path.to_lower().ends_with(".png"): return false

@@ -41,7 +41,14 @@ func run() -> void:
 		var art: Resource = load(first.character_art)
 		check(art.approval_status == "draft_reviewed" and not art.validate(true).is_empty(), "preview resource remains unapproved for production")
 		check(art.frames != null and Array(art.frames.get_animation_names()) == ["idle_s", "walk_s"], "CharacterArt references the promoted SpriteFrames resource")
+	var frame_bytes_before := FileAccess.get_file_as_bytes(first.sprite_frames) if first.ok else PackedByteArray()
+	if first.ok:
+		var text := FileAccess.get_file_as_string(first.sprite_frames)
+		check(not text.contains("PackedByteArray") and text.contains("ext_resource"), "SpriteFrames stores external textures without pixel buffers")
+		var cached: SpriteFrames = load(first.sprite_frames)
+		check(cached.get_frame_texture("idle_s", 0).atlas == cached.get_frame_texture("walk_s", 1).atlas, "atlas regions share one external texture")
 	var second := Importer.import_manifest(manifest_path, root_path.path_join("preview"), true)
+	check(second.ok and FileAccess.get_file_as_bytes(second.sprite_frames) == frame_bytes_before, "SpriteFrames serialization is byte deterministic")
 	check(second.ok and first.animation_names == second.animation_names, "repeated import has deterministic animation order")
 	if first.ok and second.ok:
 		var first_report := FileAccess.open(first.report, FileAccess.READ).get_as_text()
