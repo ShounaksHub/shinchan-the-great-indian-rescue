@@ -28,11 +28,11 @@ Coverage: default keyboard/D-pad/left-stick/button InputMap installation and ide
 & '.tools/godot/Godot_v4.6.3-stable_win64_console.exe' --path . --script res://tests/render_smoke.gd
 ```
 
-Requires a real display. Injects movement through Godot Input, checks travel, pauses, captures evidence/lab-render.png and evidence/lab-paused.png at 1280×720, then resizes to 1920×1080 and saves evidence/lab-paused-1080.png before exiting. This is an automated rendered check, not a manual playtest. Headless invocation intentionally fails.
+Requires a real display. Automated rendered run injects held movement through Godot Input, checks travel, pauses, and captures the movement lab at 1280×720 and 1920×1080. It then starts the engineering route and drives the test marker through the switch gate, street, courtyard and shop entrance, capturing `evidence/route-prototype-start.png`, `route-prototype-traversal.png` and `route-prototype-shop.png`. This is scripted synthetic input, not a human playtest or visual approval. Headless invocation intentionally fails.
 
 ## Manual review checklist
 
-Launch the project normally. Verify window opens and all instruction text is readable; press movement keys and Shift, traverse both sides of the L-wall and the 50px passage; inspect camera/footprint stability, world edge clamps and sliding behavior; pause with Esc and resume with keyboard; switch focus away/back and verify explicit resume is required; exit and inspect logs. Repeat at default 1280×720 and native 1920×1080. Record what actually occurred, not just the checklist.
+Launch the project normally. Verify the route's engineering-only label, continuous lane/courtyard/shop traversal, switch-controlled collision gate, crate interaction, shop enter/exit, building collision and camera bounds. Use the separate `scenes/tests/movement_lab.tscn` to check the L-wall, narrow passage, sliding, sprint, pause and focus loss. Repeat at default 1280×720 and native 1920×1080. Record actual human movement feel and physical-controller observations when performed; scripted smoke does not satisfy these checks.
 
 Character likeness, alpha edges, animation gait, scaling, occlusion with production art and first-chapter end-to-end tests are blocked on assets/content. This lab does not measure representative game performance. Frame-rate invariance assertions are not a 60 FPS benchmark.
 
@@ -73,3 +73,17 @@ Raw keyboard regressions reproduce a correct logical D or Escape with an unrelat
 The P01 importer regression test first exposed a directory occupying the report output path: promotion replaced that path. The importer now rejects directory collisions before touching the bundle; the test confirms the collision remains and the previously generated frame resource is unchanged. The rendered smoke also returned exit 1 after reporting a successful capture because it manually freed children after freeing their owning scene; redundant frees were removed and the rerun exited 0.
 
 G.U.I.D.E was inspected at tag v0.14.0 / commit `14498eeb947b38a5f8e6cbd58d42b649a36e9346` and is listed MIT. The tagged demo metadata advertises Godot 4.2. Its isolated Godot 4.6.3 run emitted `user://C:` write errors and resource-leak messages; its bundled GdUnit4 editor plugin separately failed to parse. G.U.I.D.E was not integrated. The tested native `InputBindings` adapter adds standard D-pad, left-stick and joypad button events to existing named InputMap actions. Only synthetic controller events were tested; hardware testing remains open.
+
+## Track B route milestone — 2026-12-13
+
+Final `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check.ps1 -ProbeFailure` exited 0 on Godot 4.6.3:
+
+- **96 engine checks / 0 failures**. All previous 86 remain; ten route checks cover engineering label, connected navigation, lane-to-interior path, start position, building collision, switch open/close, pushable response and interior entry/exit.
+- **24 importer checks / 0 failures; 2 reference inventory tests pass.** This preserves the previous 112 combined checks and adds ten route checks (122 regular checks total).
+- Fresh editor import and main-scene headless launch pass. Negative harness probe reports **97 checks / 1 intentional failure**, which the wrapper expects and accepts.
+- Render smoke exits 0 on the Intel compatibility renderer. Its visible run sustains input to the switch, opens the gate, traverses the street, approaches the courtyard and enters the shop; earlier movement-lab, pause, keyboard/gamepad and resolution captures still run in the same smoke.
+- Rendered route captures were reviewed at `evidence/route-prototype-start.png`, `evidence/route-prototype-traversal.png`, and `evidence/route-prototype-shop.png`. The player is an engineering marker and all environment geometry is explicitly labeled development-only. These images are local ignored evidence, not distributable art.
+
+Defects found and fixed: an initial route launch omitted `InputBindings.install()`; the first nav query could run before Godot synchronized the new region, so `get_route_path()` now retries across at most eight physics frames; the crate initially blocked the main street and was moved to its edge; and the gate-close test now stops the teleported test actor before checking the interaction. The route test was run twice consecutively at 96/0 before the final wrapper, and the full wrapper passed after the final test adjustment. The visible smoke also passed after the route layout adjustment.
+
+This validates the engineering traversal and interaction prototype only. There is no owner-approved North Kolkata visual, no character art, no human sustained-feel review or physical-controller playthrough, and no production environment/visual gate passed. The route is not represented as a geographic map.

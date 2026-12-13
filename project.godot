@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="Shinchan — Character & Movement Lab"
-run/main_scene="res://scenes/tests/movement_lab.tscn"
+config/name="Shinchan: The Great Indian Rescue — Engineering Route Prototype"
+run/main_scene="res://scenes/world/kolkata_engineering_route.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]

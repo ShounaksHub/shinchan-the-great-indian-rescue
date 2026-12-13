@@ -5,6 +5,7 @@ const Art = preload("res://scripts/actors/character_art.gd")
 const Visual = preload("res://scripts/actors/character_visual.gd")
 const Lab = preload("res://scenes/tests/movement_lab.tscn")
 const CharacterPreview = preload("res://scenes/tests/character_preview.tscn")
+const EngineeringRoute = preload("res://scenes/world/kolkata_engineering_route.tscn")
 var checks := 0
 var failures := 0
 
@@ -49,6 +50,7 @@ func run() -> void:
 	check(Facing.resolve(Vector2.ZERO, &"nw") == &"nw", "idle preserves facing")
 	test_art()
 	test_character_preview()
+	await test_engineering_route()
 	var lab := Lab.instantiate()
 	root.add_child(lab)
 	await frames(3)
@@ -283,4 +285,39 @@ func test_character_preview() -> void:
 	check(preview.get_node("GeneratedKolkataBackground").position == Vector2.ZERO, "background composition uses no offset crop")
 	check(preview.get_node("GeneratedKolkataBackground").texture.resource_path == "res://assets/environments/kolkata_lane_bg.png", "preview uses original generated environment art")
 	preview.queue_free()
+	await process_frame
+
+func test_engineering_route() -> void:
+	var route := EngineeringRoute.instantiate()
+	root.add_child(route)
+	await frames(3)
+	check(route.name.contains("ENGINEERING TEST SCENE"), "route explicitly labels development geometry")
+	check(route.nav_region.navigation_polygon.get_polygon_count() == 1, "walkable route has connected navigation polygon")
+	var nav_path: PackedVector2Array = await route.get_route_path(Vector2(260, 630), Vector2(2050, 1190))
+	check(nav_path.size() >= 2, "navigation connects lane to shop interior")
+	check(route.player.position == Vector2(260, 630), "engineering actor starts in North lane")
+	# The north-side building collision blocks the footprint at the edge of the lane.
+	route.player.position = Vector2(700, 430)
+	route.player.velocity = Vector2(0, -1200)
+	route.player.move_and_slide()
+	check(route.player.position.y >= 426.0, "lane collision prevents entry into building footprint")
+	route.player.position = Vector2(790, 690)
+	route.player.stop()
+	route.interact()
+	await frames(1)
+	check(route.gate_open and route.gate_shape.disabled, "switch opens collision gate")
+	route.player.stop()
+	route.interact()
+	await frames(1)
+	check(not route.gate_open and not route.gate_shape.disabled, "switch closes collision gate")
+	route.player.position = route.pushable.position + Vector2(-80, 0)
+	var crate_before: Vector2 = route.pushable.position
+	route.interact()
+	check(route.pushable.position.distance_to(crate_before) > 1.0, "nearby pushable responds to interaction")
+	route.player.position = Vector2(2180, 920)
+	route.interact()
+	check(route.in_room and route.player.position == Vector2(2080, 1190), "door enters shop interior")
+	route.interact()
+	check(not route.in_room and route.player.position == Vector2(2180, 920), "shop exit returns to connected street route")
+	route.queue_free()
 	await process_frame

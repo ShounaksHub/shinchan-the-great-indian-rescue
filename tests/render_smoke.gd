@@ -1,6 +1,7 @@
 extends SceneTree
 ## Automated rendered evidence, not a substitute for manual feel/art review.
 const Preview = preload("res://scenes/tests/character_preview.tscn")
+const EngineeringRoute = preload("res://scenes/world/kolkata_engineering_route.tscn")
 const Bindings = preload("res://scripts/core/input_bindings.gd")
 
 func _initialize() -> void:
@@ -85,4 +86,61 @@ func run() -> void:
 	paused = false
 	lab.queue_free()
 	await process_frame
+	await render_engineering_route()
 	quit(0)
+
+func render_engineering_route() -> void:
+	var route := EngineeringRoute.instantiate()
+	root.add_child(route)
+	await create_timer(0.5).timeout
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png("res://evidence/route-prototype-start.png") != OK:
+		push_error("Could not save route start capture")
+		quit(1)
+		return
+	# Sustain actual input-driven movement through the connected route, opening the
+	# switch gate on the way; this is engineering geometry, not character artwork.
+	Input.action_press(&"move_right")
+	await create_timer(2.2).timeout
+	Bindings.release_gameplay()
+	await create_timer(0.2).timeout
+	if route.player.position.distance_to(Vector2(790, 690)) > 105.0:
+		printerr("FAIL: sustained route movement did not reach switch fixture: ", route.player.position)
+		quit(1)
+		return
+	route.interact()
+	await create_timer(0.2).timeout
+	Input.action_press(&"move_right")
+	await create_timer(5.4).timeout
+	Bindings.release_gameplay()
+	await create_timer(0.2).timeout
+	if route.player.position.x < 1800.0:
+		printerr("FAIL: sustained movement did not traverse the opened lane: ", route.player.position)
+		quit(1)
+		return
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png("res://evidence/route-prototype-traversal.png") != OK:
+		push_error("Could not save route traversal capture")
+		quit(1)
+		return
+	Input.action_press(&"move_down")
+	await create_timer(1.15).timeout
+	Bindings.release_gameplay()
+	Input.action_press(&"move_right")
+	await create_timer(0.65).timeout
+	Bindings.release_gameplay()
+	await create_timer(0.2).timeout
+	if route.player.position.distance_to(Vector2(2180, 920)) > 100.0:
+		printerr("FAIL: route movement did not reach shop entrance: ", route.player.position)
+		quit(1)
+		return
+	route.interact()
+	await create_timer(0.4).timeout
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png("res://evidence/route-prototype-shop.png") != OK:
+		push_error("Could not save shop interior capture")
+		quit(1)
+		return
+	print("ROUTE RENDER: sustained keyboard traversal, switch gate, courtyard approach and shop entrance; engineering geometry only")
+	route.queue_free()
+	await process_frame

@@ -1,6 +1,6 @@
 # World and environment design plan
 
-The setting is an original, culturally researched Indian adventure. Do not use the rejected inaccurate India map. The current Kolkata image is one unapproved static concept plate, not a level. No walkable environment is complete.
+The setting is an original, culturally researched Indian adventure. Do not use the rejected inaccurate India map. The Kolkata image is one unapproved static concept plate, not level art. A separately labeled engineering-only route scene now provides connected lane/courtyard/shop navigation, collision and traversal fixtures. It is not an authored or culturally reviewed environment and does not pass the production environment gate.
 
 ## Kolkata vertical-slice layout
 

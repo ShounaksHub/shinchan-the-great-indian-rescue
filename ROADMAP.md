@@ -1,24 +1,34 @@
 # Production roadmap
 
-**Authority:** this document sequences production; `brain.md` owns creative direction and `docs/TASK_REGISTRY.json` is the task/status source. Planning snapshot: 2026-12-12. No planned system below is reported as implemented unless progress evidence says so.
+**Authority:** this document sequences production; `brain.md` owns creative direction and `docs/TASK_REGISTRY.json` is the task/status source. Snapshot: 2026-12-13. No planned system below is reported as implemented unless progress evidence says so.
+
+## Parallel production tracks
+
+- **Track A — character artwork and approval:** external model sheets and staged art gates remain owner-reviewed. Production character integration and final movement/visual acceptance cannot pass without approved artwork.
+- **Track B — gameplay engineering and environments:** world topology, native physics, navigation, interactions, AI logic and data-driven combat may proceed in scenes explicitly labeled engineering-only, using non-character geometry/test actors. This unblocks implementation and rendered systems testing; it does not waive final character, environment art, cultural review or owner acceptance.
 
 ## Verified baseline and limits
 
-Godot 4.6.3.stable.official.7d41c59c4; GDScript; compatibility renderer. Current main scene is an engineering movement lab. The repository contains a CharacterBody2D controller, eight-way facing, foot-level circle collision, pause/focus handling, a typed CharacterArt/visual hook, manifest importer, one static unapproved Kolkata background concept, and tests. Latest recorded combined checks: 79 existing Godot assertions, 9 manifest tests, 2 reference inventory tests; rendered lab previews exist at 720p/1080p. Sustained manual traversal is explicitly unverified. There are no production character sprites, approved model sheets, walkable neighborhood, combat, AI, story, quest/save systems, or performance baseline. Raw reference files are excluded/ignored; nine inventory records are verified in project documentation. Do not equate historical evidence with a fresh run.
+Godot 4.6.3.stable.official.7d41c59c4; GDScript; compatibility renderer. Current main scene is a clearly labeled engineering route prototype; production characters and environment art are absent. The repository contains a CharacterBody2D controller, native input defaults, manifest importer, route collision/navigation/scene transition fixtures and regression tests. Latest verification: 96 engine checks, 24 importer checks, 2 reference-inventory tests; rendered smoke records sustained synthetic keyboard traversal through the route. Human feel and production visual acceptance remain open. Raw character references are reference-only. The inaccurate India map is never used. Do not equate engineering geometry with production environment art.
 
 ## Dependency graph and critical path
 
 ```mermaid
 flowchart TD
-  A[Audit + reference/provenance] --> B[External character model sheets]
+  A[Audit + reference/provenance] --> B[External character model sheets - Track A]
   B --> C[Scale lineup approval]
   C --> D[Idle / walk / run production + import validation]
-  D --> E[Manual movement tuning]
-  E --> F[Walkable Kolkata blockout + authored art]
-  F --> G[Shiro follow/navigation]
-  E --> H[Physics interaction architecture]
-  G --> I[Combat + companion actions]
+  D --> E[Final movement tuning]
+  T[Art-independent engineering - Track B] --> F[Connected North Kolkata route]
+  F --> G[Shiro behavior engineering]
+  F --> H[Native physics interactions]
+  G --> I[Data-driven combat engineering]
   H --> I
+  D --> V[Production character integration and visual gates]
+  E --> V
+  F --> V
+  I --> I2[Final art-aligned combat acceptance]
+  V --> I2
   I --> J[Enemy/boss AI]
   F --> K[Dialogue / cinematic / audio]
   J --> L[Quest + persistent save]
@@ -28,7 +38,7 @@ flowchart TD
   N --> O[Campaign chapters]
 ```
 
-Critical path is model-sheet approval → locomotion integration → hands-on movement acceptance → connected neighborhood → Shiro → combat/one boss → rescue quest/save → integrated slice. Separate reference research, asset contracting, original audio composition and UI sketches can proceed in parallel, but cannot waive the dependency gates.
+Engineering route, interactions, companion decision logic and combat architecture now form Track B and can be developed with labeled test fixtures. Track A artwork production and owner approval continue independently. The vertical slice and all final character/environment/combat visual gates still require approved art and owner review; the engineering track changes implementation prerequisites only.
 
 ## Milestones
 
@@ -37,10 +47,10 @@ Critical path is model-sheet approval → locomotion integration → hands-on mo
 | 00 Audit | Re-run suite, reconcile docs, record engine/settings/references, resolve open design and dependency questions. Gate: reproducible baseline and risk/rights log. | None | Planning completed from inspection; fresh tests not run for this assignment |
 | 01 Art pipeline | Finalize external artist brief, approved model sheets/scale lineup for Shinchan and Shiro (Action Kamen sheet in parallel), staged idle/walk/run batches, import/preview evidence. Gate: owner-approved identity and reviewed locomotion on real rendered actors. | External artwork and owner review; existing importer needs hardening | Blocked on art |
 | 02 Movement | Integrate approved locomotion, tune acceleration/reversal/deceleration/sprint/facing, keyboard and gamepad, footstep events. Gate: sustained manual playtest and objective response metrics pass. | 01 Shinchan locomotion | Not started |
-| 03 Kolkata neighborhood | Connected walkable North Kolkata route, interior/exterior transition, collision/depth/occlusion/nav, authored local props and interactions; accurate geography policy. Gate: traverse route without debug geometry. | 01/02; environment artist review | Not started; current plate is static concept only |
-| 04 Shiro | Follow, arrive, separation, obstacle-aware movement, wait/return, sniff clue interaction, stuck recovery. Gate: obstacle-course and playthrough testing; no routine teleport. | Shiro locomotion; 03 nav geometry | Not started |
-| 05 Physics interactions | Pushables/throwables/doors/breakables/surfaces as scoped; stay on native Godot physics. Gate: repeatable interaction tests and no controller regressions. Rapier only after measured case. | 02 and 03 | Not started |
-| 06 Combat | Data-driven attack phases, hitbox/hurtbox, health/reaction, dodge, cooldowns, impact feedback and Shiro assist. Gate: readable, age-appropriate encounter with timing tests and reduced-motion option. | 02, 04, 05; combat art gates | Not started |
+| 03 Kolkata neighborhood | First build a labeled engineering route with connected exterior, interior transition, collision/depth/nav and interactables. Then integrate reviewed environmental art and pass cultural/visual review. | Engineering route: P00 baseline + native input; production environment gate also needs movement/art review | Engineering route tested; production art/review blocked |
+| 04 Shiro | Develop follow/arrive/separation/avoid/wait/return/sniff/recovery behavior with a labeled engineering actor. Integrate Shiro only after approved art. | Engineering AI: route/nav prototype; production integration also Shiro idle/walk gates | Engineering prototype can proceed independently |
+| 05 Physics interactions | Pushables/throwables/doors/switches/surfaces with native Godot physics. Final controller/art tuning remains later. | Engineering world + native physics; final acceptance includes production movement | Engineering implementation can proceed independently |
+| 06 Combat | Build data-driven attacks/hitbox/hurtbox/health/cooldowns against labeled fixtures; validate final timings and readability with approved art later. Game Feel Lab is source reference only. | Engineering combat: interaction and AI foundations; production acceptance also combat art and owner review | Architecture may proceed independently; visual gate retained |
 | 07 Enemy/boss AI | Perception, patrol/investigate/pursue/attack/recover, boss phases and telegraphs. Gate: fair behavior tests, no omniscience, encounter playtest. | 06; LimboAI evaluation | Not started |
 | 08 Environment immersion | Light, rain/wetness, wind, particles, ambient NPC schedule; only effects justified for slice. Gate: quality/performance budgets measured on target PC. | 03; authored art | Not started |
 | 09 Cinematics/story | Original intro, dialogue, expressions, camera director, skippable sequence and control restoration. Gate: coherent story beat, all interruption/skip paths pass. | 01/03; Dialogue Manager evaluation | Not started |
