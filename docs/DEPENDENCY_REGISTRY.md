@@ -29,3 +29,7 @@ Snapshot: 2026-12-13. A source-reference assignment is not an install decision. 
 ## Selection gate
 
 Before installation, record exact tag and full commit SHA, inspect source/docs/examples/license/third-party assets, test on clean pinned Godot 4.6.3 Windows editor and export, measure behavior/performance, preserve rollback and run original suite. Binary extensions require OS/architecture/export review. No competing tools may own the same responsibility. See `docs/dependencies.json` for machine-readable assignments.
+
+## P04 source review — 2026-12-13
+
+Inspected LimboAI v1.6.0 at 91b22a187f7cd701e25eedd6dcff34179795e687 (MIT, hsm/limbo_hsm.h, Windows x86_64 extension manifest and installation guide). Godot 4.6 support is declared. Windows binary and export validation are pending, so the route uses the native state machine. Steering source 776964bfdbb57e58f468077b0dcf44f57c66cb32 (MIT, project targets 4.3) informed local seek, arrive, separation and avoidance. Reviewed pursuit and wander too. No upstream runtime code installed. Native implementation tested on 4.6.3.

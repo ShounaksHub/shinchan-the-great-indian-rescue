@@ -18,6 +18,6 @@
 
 **Engineering order:** P05-PHYS-ENG-001 native push/throw/door/surface foundation; P04-SHIRO-ENG-001 companion behavior prototype using labeled fixtures; P06-COMBAT-ENG-001 data-driven combat loop. Each is decoupled from art only for engineering implementation/testing; paired final acceptance tasks retain the art and owner gates.
 
-**Open verification:** human sustained keyboard feel and physical controller/deadzone/reconnect QA; production environment artwork/cultural review and production character fidelity/alpha/scale/animation; Shiro behavior; combat, quest, save; performance/export and rights review.
+**Open verification:** human sustained keyboard feel and physical controller/deadzone/reconnect QA; production environment artwork/cultural review and production character fidelity/alpha/scale/animation; Shiro human movement review; combat, quest, save; performance/export and rights review.
 
 **Evidence:** latest code results are recorded in `docs/testing.md` and `docs/progress.md`; no visual approval is claimed.

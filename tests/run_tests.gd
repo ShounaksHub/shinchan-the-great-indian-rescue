@@ -292,7 +292,14 @@ func test_engineering_route() -> void:
 	root.add_child(route)
 	await frames(3)
 	check(route.name.contains("ENGINEERING TEST SCENE"), "route explicitly labels development geometry")
-	check(route.nav_region.navigation_polygon.get_polygon_count() == 1, "walkable route has connected navigation polygon")
+	# Native baking decomposes the connected area around obstacles into convex polygons.
+	var detour: PackedVector2Array = await route.get_route_path(Vector2(1200, 680), Vector2(1510, 680))
+	var connected := detour.size() >= 3 and detour[-1].distance_to(Vector2(1510, 680)) < 2
+	for i in range(1, detour.size()):
+		var ray := PhysicsRayQueryParameters2D.create(detour[i-1], detour[i], 1)
+		if not route.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			connected = false
+	check(connected, "one connected route around the closed gate")
 	var nav_path: PackedVector2Array = await route.get_route_path(Vector2(260, 630), Vector2(2050, 1190))
 	check(nav_path.size() >= 2, "navigation connects lane to shop interior")
 	check(route.player.position == Vector2(260, 630), "engineering actor starts in North lane")

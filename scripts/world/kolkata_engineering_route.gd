@@ -4,6 +4,7 @@ const PlayerScene := preload("res://scenes/actors/player.tscn")
 const Bindings := preload("res://scripts/core/input_bindings.gd")
 const PhysicsProp := preload("res://scripts/interaction/physics_prop.gd")
 const Rules := preload("res://scripts/interaction/interaction_rules.gd")
+const Companion := preload("res://scripts/companion/companion_controller.gd")
 
 const MAP_SIZE := Vector2(2600.0, 1700.0)
 const STREET := Rect2(100.0, 420.0, 2350.0, 390.0)
@@ -21,6 +22,7 @@ var gate_open := false
 var held_item := false
 var active_interaction := ""
 var nav_region: NavigationRegion2D
+var companion: CharacterBody2D
 
 func _ready() -> void:
 	name = "North Kolkata Route — ENGINEERING TEST SCENE"
@@ -41,6 +43,15 @@ func _ready() -> void:
 	player.get_node("Visual").add_child(marker)
 	add_child(player)
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	companion = Companion.new()
+	companion.position = Vector2(180, 630)
+	companion.leader = player
+	add_child(companion)
+	var clue := Node2D.new()
+	clue.position = Vector2(2030, 930)
+	clue.set_meta("clue_id", &"courtyard_scent")
+	add_child(clue)
+	companion.clues.append(clue)
 	build_hud()
 	queue_redraw()
 
@@ -117,7 +128,8 @@ func _add_wall(rect: Rect2) -> void:
 	add_child(body)
 
 func build_navigation() -> void:
-	nav_region = NavigationRegion2D.new()
+	if not nav_region:
+		nav_region = NavigationRegion2D.new()
 	nav_region.name = "WalkableRouteNavigation"
 	var polygon := NavigationPolygon.new()
 	# One connected concave polygon: lane -> courtyard neck -> courtyard -> shop.
@@ -127,9 +139,22 @@ func build_navigation() -> void:
 		Vector2(1800, 1420), Vector2(1800, 1490), Vector2(1080, 1490),
 		Vector2(1080, 830), Vector2(120, 830)
 	])
-	polygon.add_polygon(PackedInt32Array(range(polygon.vertices.size())))
+	var outline := polygon.vertices
+	var source := NavigationMeshSourceGeometryData2D.new()
+	source.add_traversable_outline(outline)
+	for child in get_children():
+		if child is StaticBody2D:
+			for collider in child.get_children():
+				if collider is CollisionShape2D and collider.shape is RectangleShape2D and not collider.disabled:
+					var half: Vector2 = collider.shape.size * 0.5
+					var center: Vector2 = child.position
+					source.add_obstruction_outline(PackedVector2Array([center - half, center + Vector2(half.x, -half.y), center + half, center + Vector2(-half.x, half.y)]))
+	polygon = NavigationPolygon.new()
+	polygon.agent_radius = 16
+	NavigationServer2D.bake_from_source_geometry_data(polygon, source)
 	nav_region.navigation_polygon = polygon
-	add_child(nav_region)
+	if not nav_region.is_inside_tree():
+		add_child(nav_region)
 
 func get_route_path(from_position: Vector2, to_position: Vector2) -> PackedVector2Array:
 	# NavigationServer2D synchronizes regions at the end of physics frames.
@@ -155,7 +180,7 @@ func build_hud() -> void:
 	panel.add_child(rows)
 	for line: String in ["NORTH KOLKATA ROUTE  /  ENGINEERING TEST SCENE",
 		"All drawn buildings and props are development geometry, NOT production art.",
-		"WASD / arrows move · E interact · Shift run · Esc pause",
+		"WASD / arrows move · E interact · Q wait/return · Shift run · Esc pause",
 		"Street → courtyard → shop interior. Toggle the side gate with the switch."]:
 		var label := Label.new()
 		label.text = line
@@ -171,6 +196,7 @@ func _process(_delta: float) -> void:
 			"Shop interior" if in_room else "North lane / courtyard",
 			roundi(player.global_position.x), roundi(player.global_position.y),
 			"open" if gate_open else "closed"]
+		status_label.text += "   Companion %s   Scents %d" % [companion.mode, companion.discovered.size()]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact") and not event.is_echo():
@@ -179,6 +205,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"pause") and not event.is_echo():
 		player.stop()
 		get_tree().paused = not get_tree().paused
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"shiro_command") and not event.is_echo():
+		if companion.mode == &"wait":
+			companion.command_return()
+		else:
+			companion.command_wait()
 		get_viewport().set_input_as_handled()
 
 func interact() -> void:
@@ -210,6 +242,7 @@ func interact() -> void:
 				return
 		gate_open = not gate_open
 		gate_shape.disabled = gate_open
+		build_navigation()
 		queue_redraw()
 		active_interaction = "Gate opened" if gate_open else "Gate closed"
 	elif choice == "push":
