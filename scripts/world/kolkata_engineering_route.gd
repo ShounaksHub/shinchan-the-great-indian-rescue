@@ -2,6 +2,7 @@ extends Node2D
 ## Engineering geometry is intentionally not production environment art.
 const PlayerScene := preload("res://scenes/actors/player.tscn")
 const Bindings := preload("res://scripts/core/input_bindings.gd")
+const PhysicsProp := preload("res://scripts/interaction/physics_prop.gd")
 
 const MAP_SIZE := Vector2(2600.0, 1700.0)
 const STREET := Rect2(100.0, 420.0, 2350.0, 390.0)
@@ -12,7 +13,8 @@ var player: CharacterBody2D
 var status_label: Label
 var gate_body: StaticBody2D
 var gate_shape: CollisionShape2D
-var pushable: StaticBody2D
+var pushable: RigidBody2D
+var parcel: RigidBody2D
 var in_room := false
 var gate_open := false
 var held_item := false
@@ -37,6 +39,7 @@ func _ready() -> void:
 	var marker := preload("res://scripts/tests/debug_marker.gd").new()
 	player.get_node("Visual").add_child(marker)
 	add_child(player)
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	build_hud()
 	queue_redraw()
 
@@ -80,17 +83,24 @@ func build_world() -> void:
 	gate_body.add_child(gate_shape)
 	add_child(gate_body)
 	# Interactable fixture: a movable crate, explicitly a physics test prop.
-	pushable = StaticBody2D.new()
+	pushable = PhysicsProp.new()
+	pushable.mass = 3.0
 	pushable.name = "PushableEngineeringFixture"
 	pushable.position = Vector2(1100, 742)
 	pushable.collision_layer = 256
 	pushable.collision_mask = 0
-	var crate_shape := CollisionShape2D.new()
-	var crate_rect := RectangleShape2D.new()
-	crate_rect.size = Vector2(64, 64)
-	crate_shape.shape = crate_rect
-	pushable.add_child(crate_shape)
 	add_child(pushable)
+	parcel = PhysicsProp.new()
+	parcel.name = "CarryThrowEngineeringParcel"
+	parcel.position = Vector2(1120, 620)
+	parcel.mass = 1.0
+	add_child(parcel)
+	var fragile := PhysicsProp.new()
+	fragile.name = "BreakableEngineeringProp"
+	fragile.position = Vector2(1600, 730)
+	fragile.breakable = true
+	fragile.durability = 1
+	add_child(fragile)
 
 func _add_wall(rect: Rect2) -> void:
 	var body := StaticBody2D.new()
@@ -155,6 +165,7 @@ func build_hud() -> void:
 	rows.add_child(status_label)
 
 func _process(_delta: float) -> void:
+	queue_redraw()
 	if is_instance_valid(player):
 		status_label.text = "Area: %s   Foot anchor: (%d, %d)   Gate: %s" % [
 			"Shop interior" if in_room else "North lane / courtyard",
@@ -170,14 +181,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func interact() -> void:
+	if get_tree().paused:
+		return
 	var pos := player.global_position
-	if not in_room and pos.distance_to(Vector2(790, 690)) < 84.0:
+	if held_item:
+		var direction := Vector2.DOWN
+		match player.facing:
+			&"n": direction = Vector2.UP
+			&"e": direction = Vector2.RIGHT
+			&"w": direction = Vector2.LEFT
+			&"ne": direction = Vector2(1, -1).normalized()
+			&"nw": direction = Vector2(-1, -1).normalized()
+			&"se": direction = Vector2(1, 1).normalized()
+			&"sw": direction = Vector2(-1, 1).normalized()
+		held_item = not parcel.throw_from_carrier(direction)
+		active_interaction = "Threw test parcel"
+	elif not in_room and pos.distance_to(Vector2(790, 690)) < 84.0:
+		if gate_open:
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = gate_shape.shape
+			query.transform = gate_shape.global_transform
+			query.collision_mask = 2 | 4 | 8 | 256
+			var blockers := get_world_2d().direct_space_state.intersect_shape(query, 1)
+			if not blockers.is_empty():
+				active_interaction = "Gate blocked"
+				return
 		gate_open = not gate_open
 		gate_shape.disabled = gate_open
 		active_interaction = "Gate opened" if gate_open else "Gate closed"
 	elif not in_room and pos.distance_to(pushable.position) < 100.0:
 		var direction := (pushable.position - pos).normalized()
-		pushable.position += direction * 86.0
+		pushable.push(direction)
 		active_interaction = "Pushable crate moved"
 	elif not in_room and pos.distance_to(Vector2(2180, 920)) < 95.0:
 		in_room = true
@@ -189,8 +223,8 @@ func interact() -> void:
 		player.position = Vector2(2180, 920)
 		player.reset_physics_interpolation()
 		active_interaction = "Returned to lane"
-	elif not in_room and pos.distance_to(Vector2(1120, 620)) < 90.0:
-		held_item = not held_item
+	elif not in_room and pos.distance_to(parcel.position) < 90.0:
+		held_item = parcel.pick_up(player)
 		if held_item:
 			active_interaction = "Picked up test parcel"
 		else:
@@ -199,12 +233,22 @@ func interact() -> void:
 		active_interaction = "No nearby interaction"
 	status_label.text = active_interaction
 
+func _physics_process(_delta: float) -> void:
+	if get_tree().paused or not is_instance_valid(player):
+		return
+	var mud := Rect2(1450, 490, 180, 150).has_point(player.position)
+	var water := Rect2(1800, 490, 180, 150).has_point(player.position)
+	player.surface_speed_multiplier = 0.55 if mud else (0.7 if water else 1.0)
+	player.surface_acceleration_multiplier = 0.6 if mud or water else 1.0
+
 func _draw() -> void:
 	# Layered color fields and outlines are engineering layout cues, not authored art.
 	draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), Color("9aaf9b"))
 	draw_rect(Rect2(0, 0, 2600, 420), Color("c9b99e"))
 	draw_rect(Rect2(0, 820, 2600, 880), Color("c9b99e"))
 	draw_rect(STREET, Color("777a78"))
+	draw_rect(Rect2(1450, 490, 180, 150), Color("796448"))
+	draw_rect(Rect2(1800, 490, 180, 150), Color("68858d"))
 	draw_rect(Rect2(100, 420, 2350, 52), Color("b9a98d"))
 	draw_rect(Rect2(100, 758, 2350, 52), Color("b9a98d"))
 	draw_rect(COURTYARD, Color("b6a982"))

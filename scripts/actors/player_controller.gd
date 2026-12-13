@@ -9,6 +9,8 @@ signal presentation_changed(state: StringName, direction: StringName)
 var input_enabled: bool = true
 var facing: StringName = &"s"
 var animation_state: StringName = &"idle"
+var surface_speed_multiplier := 1.0
+var surface_acceleration_multiplier := 1.0
 
 func _physics_process(delta: float) -> void:
 	var intent := Vector2.ZERO
@@ -20,6 +22,8 @@ func step_movement(intent: Vector2, sprinting: bool, delta: float) -> void:
 	intent = intent.limit_length(1.0)
 	var speed := run_speed if sprinting else walk_speed
 	var rate := deceleration if intent.is_zero_approx() else acceleration
+	speed *= surface_speed_multiplier
+	rate *= surface_acceleration_multiplier
 	velocity = velocity.move_toward(intent * speed, rate * delta)
 	move_and_slide()
 	facing = Facing.resolve(intent, facing)

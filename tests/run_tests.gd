@@ -313,6 +313,8 @@ func test_engineering_route() -> void:
 	route.player.position = route.pushable.position + Vector2(-80, 0)
 	var crate_before: Vector2 = route.pushable.position
 	route.interact()
+	for tick: int in 12:
+		await physics_frame
 	check(route.pushable.position.distance_to(crate_before) > 1.0, "nearby pushable responds to interaction")
 	route.player.position = Vector2(2180, 920)
 	route.interact()
